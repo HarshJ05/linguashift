@@ -13,7 +13,7 @@ Word-for-word translation is where dubbed and subtitled shows go wrong. "Break a
    - wrong script (Hindi output that came back in English)
    - numbers or `[sound tags]` lost
    - subtitles too fast to read: over 17 characters per second, counted the way a reader sees them, so Devanagari vowel signs don't count as extra letters
-3. **Redo only the hard lines.** A line that scores below 4 on anything, or fails a rule, goes to the stronger model (Gemini 3.8 Flash) together with the reviewer's note. The rewrite is checked again, and the version with the higher score is kept. Both versions stay visible.
+3. **Redo only the hard lines.** A line that scores below 4 on anything, or fails a rule, goes to the stronger model (Gemini 3.5 Flash, with 3.8 Flash as backup) together with the reviewer's note. The rewrite is checked again, and the version with the higher score is kept. Both versions stay visible.
 
 Most lines pass on the first try, so only a few reach the expensive model. The page shows the cost of the run next to what it would have cost to send everything to the strong model.
 

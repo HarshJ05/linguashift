@@ -74,7 +74,8 @@ def localize(llm: LLM, lines: list[dict], source: str, target: str, opts: dict, 
                    "(fix these problems):\n" + json.dumps(feedback, ensure_ascii=False))
     out = llm.json(tier, system, prompt, usage, stage="localize" if tier == "cheap" else "redo", temperature=0.5)
     by_id = {int(x.get("id", -1)): x for x in out.get("lines", []) if str(x.get("id", "")).lstrip("-").isdigit()}
-    model = llm.model_name(tier)
+    # The model that actually answered (a fallback may have stepped in)
+    model = usage.calls[-1]["model"] if usage.calls else llm.model_name(tier)
     result = []
     for ln in lines:
         got = by_id.get(ln["id"], {})

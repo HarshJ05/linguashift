@@ -15,7 +15,7 @@ The person approving a Tamil subtitle often doesn't read Tamil. A *literal* back
 They catch different problems. A model is good at "this sounds stiff" or "the sarcasm is gone". Rules are reliable for things a model shrugs off: output in the wrong script, a number that changed, a lost `[laughs]` tag, or a subtitle that flashes by too fast to read.
 
 **Why route only the hard lines to the strong model?**
-Cost. Most dialogue is simple ("I'm home", "Where were you?"), and the cheap model handles it fine. Idioms, wordplay and emotional lines are where it fails. Sending only those to Gemini 3.8 Flash keeps the quality where it matters and the cost low. The page shows what the run cost next to what it would have cost with the strong model for everything.
+Cost. Most dialogue is simple ("I'm home", "Where were you?"), and the cheap model handles it fine. Idioms, wordplay and emotional lines are where it fails. Sending only those to Gemini 3.5 Flash keeps the quality where it matters and the cost low. The page shows what the run cost next to what it would have cost with the strong model for everything.
 
 **What if the strong model's version is worse?**
 It's scored the same way, and the higher score wins. Both versions are kept, so a human can pick.
@@ -33,7 +33,7 @@ With it on: $500 becomes about ₹40,000, Thanksgiving becomes a festival the fa
 - 4 target languages, 2 source languages (English and Hindi)
 - Scores: meaning, tone and fluency, 1–5 each; a line passes at 4 or more on all three
 - Up to 60 lines per run; subtitles limited to 17 characters per second and 2 rows of 42 characters
-- Models: Gemini 3.5 Flash-Lite (cheap) and Gemini 3.8 Flash (strong), each with fallback models
+- Models: Gemini 3.5 Flash-Lite (cheap) and Gemini 3.5 Flash (strong), each with a fallback model. Every model call has a 20 s limit and each request a 50 s budget, so nothing hits Vercel's 60 s cut-off; a model that times out is skipped for the next one
 - Tests run with a scripted fake model, so CI needs no API key
 
 ## Ideas for next steps

@@ -60,7 +60,7 @@ class LLM:
             os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY", ""))
         self.tiers = {
             "cheap": _env_list("CHEAP_MODELS", "gemini-3.5-flash-lite,gemini-3.5-flash"),
-            "strong": _env_list("STRONG_MODELS", "gemini-3.8-flash,gemini-3.5-flash"),
+            "strong": _env_list("STRONG_MODELS", "gemini-3.5-flash,gemini-3.8-flash"),
         }
         # Vercel stops a request at 60 s: each call gets `timeout`, the whole request `budget`
         self.timeout, self.retries, self.backoff, self.budget = timeout, retries, backoff, budget
