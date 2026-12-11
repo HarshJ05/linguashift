@@ -5,54 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LinguaShift · Localize scripts and subtitles into Indian languages</title>
 <meta name="description" content="Localize drama scripts and .srt subtitles into Hindi, Tamil, Bengali and Marathi. Every line is back-translated, scored by a reviewer model, and hard lines are redone by a stronger model.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231F3F8F'/%3E%3Cpath d='M9 9v14h8' stroke='%23FFE27A' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M15 14h8M19 14v9' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f1f3f6'/%3E%3Crect x='4' y='18' width='24' height='8' fill='%23ffe27a'/%3E%3Cpath d='M9 8v16h9' stroke='%231f3f8f' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&family=Anek+Devanagari:wght@400;500;600&family=Anek+Tamil:wght@400;500;600&family=Anek+Bangla:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
-<a class="skip" href="#review">Skip to the review table</a>
+<a class="skip" href="#review">Skip to the review</a>
 
-<header class="top">
-  <div class="brand">
-    <span class="mark" aria-hidden="true">L</span>
-    <span class="name">LinguaShift</span>
-    <span class="tag">Script &amp; subtitle localization</span>
-  </div>
+<header class="top" id="top">
+  <a class="brand" href="/" aria-label="LinguaShift home">Lingua<span class="hl">Shift</span></a>
+  <span class="tag">Scripts and subtitles, localized for Indian viewers</span>
   <div class="top-right">
     <span id="ai-status" class="ai-status" role="status"></span>
-    <a class="ghost-link" href="https://github.com/HarshJ05/linguashift" target="_blank" rel="noopener">Source on GitHub</a>
+    <a class="ghost-link" href="https://github.com/HarshJ05/linguashift" target="_blank" rel="noopener">Code</a>
   </div>
 </header>
 
-<div id="banner" class="banner" hidden></div>
+<div id="banner" class="banner" role="alert" hidden></div>
 
-<main class="layout">
+<main class="layout" id="main">
   <!-- ============ LEFT: source and settings ============ -->
   <section class="source" aria-labelledby="src-h">
     <div class="sec-head">
       <h2 id="src-h">Scene</h2>
       <label class="file-btn">
         <input type="file" id="file" accept=".srt,.txt,text/plain">
-        Open .srt or .txt
+        Open a file
       </label>
     </div>
 
     <div class="samples" id="samples" role="group" aria-label="Sample scenes"></div>
 
-    <label class="lbl" for="src">Paste a script (NAME: line) or an .srt file</label>
-    <textarea id="src" spellcheck="false" placeholder="ANANYA: You're late again.&#10;KABIR: Cut me some slack, I came straight from the office."></textarea>
+    <label class="lbl" for="src">Script (<span class="ex">NAME: line</span>) or an .srt file</label>
+    <textarea id="src" spellcheck="false" aria-describedby="detected" placeholder="ANANYA: You're late again.&#10;KABIR: Cut me some slack, I came straight from the office."></textarea>
     <p class="hint" id="detected" aria-live="polite">&nbsp;</p>
 
-    <div class="row2">
-      <div>
-        <label class="lbl" for="from">From</label>
-        <select id="from">
-          <option value="en">English</option>
-          <option value="hi">Hindi</option>
-        </select>
-      </div>
+    <div>
+      <label class="lbl" for="from">From</label>
+      <select id="from">
+        <option value="en">English</option>
+        <option value="hi">Hindi</option>
+      </select>
     </div>
 
     <fieldset class="targets">
@@ -66,18 +61,18 @@
     <fieldset class="opts">
       <legend class="lbl">Adaptation</legend>
       <label class="check"><input type="checkbox" id="adapt-culture" checked>
-        <span>Adapt cultural references<small>Thanksgiving, dollars, baseball → what an Indian viewer knows</small></span></label>
+        <span>Adapt cultural references<small>Thanksgiving, dollars, baseball become what an Indian viewer knows</small></span></label>
       <label class="check"><input type="checkbox" id="adapt-names">
         <span>Give characters Indian names<small>Off keeps every name as written</small></span></label>
     </fieldset>
 
     <details class="glossary">
       <summary>Glossary <small>names and terms to keep fixed</small></summary>
-      <textarea id="glossary" rows="3" spellcheck="false" placeholder="Kabir = कबीर&#10;Saathi Bank = साथी बैंक (never translate)"></textarea>
+      <textarea id="glossary" rows="3" spellcheck="false" aria-label="Glossary" placeholder="Kabir = कबीर&#10;Saathi Bank = साथी बैंक (never translate)"></textarea>
     </details>
 
     <button id="run" class="primary" type="button">Localize scene</button>
-    <p class="hint small">Up to 60 lines per run. Nothing you paste is stored.</p>
+    <p class="hint small">Up to 60 lines per run. The server keeps nothing; your review is saved in this browser only.</p>
   </section>
 
   <!-- ============ RIGHT: review ============ -->
@@ -86,39 +81,63 @@
       <h2 id="rev-h">Review</h2>
       <ol class="steps" id="steps" aria-label="Progress">
         <li data-step="localize">Localize<span></span></li>
-        <li data-step="review">Back-translate &amp; score<span></span></li>
+        <li data-step="review">Read back &amp; score<span></span></li>
         <li data-step="escalate">Redo hard lines<span></span></li>
       </ol>
     </div>
+    <p class="sr-only" id="step-live" aria-live="polite"></p>
 
-    <p class="summary" id="summary" aria-live="polite"></p>
+    <div id="notice" class="notice" hidden></div>
+
+    <dl class="stats" id="stats" hidden></dl>
 
     <div class="toolbar" id="toolbar" hidden>
-      <div class="filters" role="tablist" aria-label="Show">
-        <button role="tab" data-filter="all" aria-selected="true">All <b id="n-all">0</b></button>
-        <button role="tab" data-filter="flag" aria-selected="false">Needs a look <b id="n-flag">0</b></button>
-        <button role="tab" data-filter="redo" aria-selected="false">Redone <b id="n-redo">0</b></button>
+      <div class="filters" role="group" aria-label="Show lines">
+        <button type="button" data-filter="all" aria-pressed="true">All <b id="n-all">0</b></button>
+        <button type="button" data-filter="flag" aria-pressed="false">Needs a look <b id="n-flag">0</b></button>
+        <button type="button" data-filter="redo" aria-pressed="false">Redone <b id="n-redo">0</b></button>
       </div>
       <div class="exports">
+        <label class="switch"><input type="checkbox" id="show-bt"> Show read-back</label>
         <button type="button" id="dl-srt" class="secondary">Download .srt</button>
         <button type="button" id="dl-txt" class="secondary">Download script</button>
       </div>
     </div>
 
     <div class="empty" id="empty">
-      <p class="empty-lead">Pick a sample scene or paste your own, then press <b>Localize scene</b>.</p>
-      <ol class="how">
-        <li><b>Localize.</b> A fast, low-cost model rewrites the whole scene at once, so it keeps names and tone consistent.</li>
-        <li><b>Check.</b> Each line is translated back literally, and a reviewer model scores meaning, tone and fluency from 1 to 5. Rule checks catch wrong script, lost numbers and subtitles too fast to read.</li>
-        <li><b>Redo.</b> Only lines that fail go to the stronger model, with the reviewer's notes. You see every score and can edit any line before export.</li>
-      </ol>
+      <p class="empty-lead">Pick a sample scene or paste your own, then press <b>Localize scene</b>. Every line comes back like this:</p>
+      <div class="example" aria-label="Example of two reviewed lines">
+        <div class="ex-row">
+          <p class="ex-src">Mom makes a mountain out of a molehill.</p>
+          <p class="ex-loc" lang="hi">मम्मी तो राई का पहाड़ बना देती हैं।</p>
+          <p class="ex-bt">Read back: “Mom makes a mountain out of a mustard seed.”</p>
+          <p class="ex-verdict ok">Meaning 5 · Tone 5 · Fluency 5. The Hindi idiom carries the same exaggeration.</p>
+        </div>
+        <div class="ex-row flag">
+          <p class="ex-src">Break a leg at the interview tomorrow.</p>
+          <p class="ex-loc" lang="hi"><span class="txt">कल इंटरव्यू में टांग तोड़ देना।</span></p>
+          <p class="ex-bt">Read back: “Break your leg at the interview tomorrow.”</p>
+          <p class="ex-verdict bad">Fluency 2. Taken literally, it wishes an injury. Sent to the stronger model with this note.</p>
+        </div>
+      </div>
+      <details class="how" open>
+        <summary>How the scoring works</summary>
+        <div class="how-body"></div>
+      </details>
     </div>
 
     <div class="table-wrap" id="table-wrap" hidden>
+      <div class="legend-row">
+        <p class="legend">Scores are meaning, tone and fluency out of 5. A line passes at 4 or more on all three and every rule check.</p>
+        <details class="how inline">
+          <summary>How scoring works</summary>
+          <div class="how-body"></div>
+        </details>
+      </div>
       <table class="lines" id="lines">
         <thead>
-          <tr><th class="c-n" scope="col">#</th><th class="c-t" scope="col">Time</th><th scope="col">Original</th>
-              <th scope="col">Localized</th><th class="c-s" scope="col"><abbr title="Meaning · Tone · Fluency, out of 5">M&nbsp;T&nbsp;F</abbr></th>
+          <tr><th class="c-n" scope="col">#</th><th class="c-t" scope="col">Timing</th><th scope="col">Original</th>
+              <th scope="col">Localized</th><th class="c-s" scope="col">Scores</th>
               <th class="c-m" scope="col">Model</th></tr>
         </thead>
         <tbody></tbody>
@@ -127,18 +146,25 @@
   </section>
 </main>
 
+<template id="how-tpl">
+  <p><b>Localize.</b> A fast, low-cost model rewrites the whole scene at once, so names and the way characters address each other stay consistent.</p>
+  <p><b>Read back and score.</b> Each line is translated back literally, so you can check a language you don't read. A reviewer model scores meaning, tone and fluency from 1 to 5. Rules catch what models miss: wrong script, changed numbers, lost [tags], and subtitles faster than 17 characters a second.</p>
+  <p><b>Redo.</b> Only lines that fail go to the stronger model, with the reviewer's note. The higher-scoring version is kept, and both stay available.</p>
+</template>
+
 <!-- ============ line detail ============ -->
 <div class="scrim" id="scrim" hidden></div>
-<aside class="detail" id="detail" aria-labelledby="d-title" hidden>
+<aside class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="d-title" hidden>
   <div class="d-head">
     <h3 id="d-title">Line</h3>
     <div class="d-nav">
-      <button type="button" id="d-prev" aria-label="Previous line" title="Previous (K)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l4-4 4 4"/></svg></button>
-      <button type="button" id="d-next" aria-label="Next line" title="Next (J)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></button>
-      <button type="button" id="d-close" aria-label="Close" title="Close (Esc)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+      <button type="button" id="d-prev" aria-label="Previous line (K)" title="Previous (K)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l4-4 4 4"/></svg></button>
+      <button type="button" id="d-next" aria-label="Next line (J)" title="Next (J)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></button>
+      <button type="button" id="d-close" aria-label="Close (Esc)" title="Close (Esc)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
     </div>
   </div>
   <div class="d-body" id="d-body"></div>
+  <div class="d-actions" id="d-actions"></div>
 </aside>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
