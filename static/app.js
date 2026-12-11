@@ -240,7 +240,12 @@ async function pipelineFrom(stage) {
   }
 }
 
+// Redo in small batches so each request stays well inside the host's time limit
 async function escalate(lines, signal) {
+  for (let i = 0; i < lines.length; i += 6) await escalateBatch(lines.slice(i, i + 6), signal);
+}
+
+async function escalateBatch(lines, signal) {
   const job = { source: state.source, target: state.target, options: state.options };
   const flagged = lines.map((l) => ({ id: l.id, source: l.text, text: l.final, start: l.start, end: l.end, speaker: l.speaker,
     issue: l.rev?.issue || "", reasons: l.rev?.reasons || [], scores: l.rev?.scores || {} }));

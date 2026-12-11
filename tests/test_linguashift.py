@@ -272,3 +272,21 @@ def test_api_reports_missing_key(monkeypatch):
 
 def test_sound_tags_do_not_count_against_script():
     assert checks.check_line("[pause] You did what?", "[pause] तुमने क्या किया?", "hi") == []
+
+
+def test_llm_moves_on_when_a_model_times_out(monkeypatch):
+    seen = []
+
+    def fake_post(url, json, headers, timeout):
+        seen.append(url.split("/models/")[1].split(":")[0])
+        if "3.8" in url:
+            raise httpx.ReadTimeout("slow", request=httpx.Request("POST", url))
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "{}"}]}}]},
+                              request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    monkeypatch.setenv("STRONG_MODELS", "gemini-3.8-flash,gemini-3.5-flash")
+    usage = Usage()
+    assert LLM(api_key="k").json("strong", "s", "p", usage, "redo") == {}
+    assert seen == ["gemini-3.8-flash", "gemini-3.5-flash"]  # no second wait on the slow model
+    assert usage.total()["calls"][0]["tried"] == 2

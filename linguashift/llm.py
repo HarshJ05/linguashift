@@ -54,14 +54,16 @@ class Usage:
 
 
 class LLM:
-    def __init__(self, api_key: str | None = None, timeout: float = 45, retries: int = 2, backoff: float = 1.0):
+    def __init__(self, api_key: str | None = None, timeout: float = 20, retries: int = 1, backoff: float = 1.0,
+                 budget: float = 50):
         self.api_key = api_key if api_key is not None else (
             os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY", ""))
         self.tiers = {
             "cheap": _env_list("CHEAP_MODELS", "gemini-3.5-flash-lite,gemini-3.5-flash"),
             "strong": _env_list("STRONG_MODELS", "gemini-3.8-flash,gemini-3.5-flash"),
         }
-        self.timeout, self.retries, self.backoff = timeout, retries, backoff
+        # Vercel stops a request at 60 s: each call gets `timeout`, the whole request `budget`
+        self.timeout, self.retries, self.backoff, self.budget = timeout, retries, backoff, budget
         self._no_thinking_cfg: set[str] = set()
 
     @property
@@ -80,6 +82,9 @@ class LLM:
         for model in self.tiers[tier]:
             attempt = 0
             while attempt <= self.retries:
+                left = self.budget - (time.monotonic() - started)
+                if left < 3:
+                    raise LLMError("Gemini is too slow right now (" + "; ".join(errors[-3:]) + "). Try again in a minute.")
                 cfg = {"temperature": temperature, "maxOutputTokens": max_tokens,
                        "responseMimeType": "application/json"}
                 if model not in self._no_thinking_cfg:
@@ -89,8 +94,11 @@ class LLM:
                 tried += 1
                 try:
                     r = httpx.post(URL.format(model=model), json=body,
-                                   headers={"x-goog-api-key": self.api_key}, timeout=self.timeout)
+                                   headers={"x-goog-api-key": self.api_key}, timeout=min(self.timeout, left))
                     status = r.status_code
+                except httpx.TimeoutException:
+                    errors.append(f"{model}: timed out")
+                    break  # a slow model stays slow: move to the next one instead of waiting again
                 except httpx.HTTPError as e:
                     errors.append(f"{model}: network error ({type(e).__name__})")
                     status = 503

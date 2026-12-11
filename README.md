@@ -32,7 +32,7 @@ Anything still flagged is highlighted for a human. You can edit any line, mark i
 | `streamlit_app.py` | The same pipeline as a one-file Streamlit app |
 | `eval/compare_models.py` | Cheap-only vs strong-only vs routed, on the sample scenes: score and cost |
 | `samples/` | Three original scenes: an English script, an English .srt, a Hindi script |
-| `tests/` | 25 tests, no API key needed (the model is replaced by a scripted fake) |
+| `tests/` | 26 tests, no API key needed (the model is replaced by a scripted fake) |
 
 The pipeline runs as three separate requests, so each stays well inside a serverless time limit and the page can show progress. Nothing you paste is stored.
 
