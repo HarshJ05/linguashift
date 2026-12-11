@@ -43,10 +43,10 @@ def price(model: str) -> tuple[float, float]:
 class Usage:
     calls: list[dict] = field(default_factory=list)
 
-    def add(self, stage: str, tier: str, model: str, tokens_in: int, tokens_out: int):
+    def add(self, stage: str, tier: str, model: str, tokens_in: int, tokens_out: int, ms: int = 0, tried: int = 1):
         pi, po = price(model)
         self.calls.append({"stage": stage, "tier": tier, "model": model, "in": tokens_in, "out": tokens_out,
-                           "usd": round(tokens_in * pi / 1e6 + tokens_out * po / 1e6, 6)})
+                           "usd": round(tokens_in * pi / 1e6 + tokens_out * po / 1e6, 6), "ms": ms, "tried": tried})
 
     def total(self) -> dict:
         return {"in": sum(c["in"] for c in self.calls), "out": sum(c["out"] for c in self.calls),
@@ -76,6 +76,7 @@ class LLM:
         if not self.api_key:
             raise LLMError("No Gemini API key on the server. Add GOOGLE_API_KEY to use LinguaShift.")
         errors = []
+        started, tried = time.monotonic(), 0
         for model in self.tiers[tier]:
             attempt = 0
             while attempt <= self.retries:
@@ -85,6 +86,7 @@ class LLM:
                     cfg["thinkingConfig"] = {"thinkingLevel": "low"}  # these tasks need little reasoning
                 body = {"systemInstruction": {"parts": [{"text": system}]},
                         "contents": [{"role": "user", "parts": [{"text": prompt}]}], "generationConfig": cfg}
+                tried += 1
                 try:
                     r = httpx.post(URL.format(model=model), json=body,
                                    headers={"x-goog-api-key": self.api_key}, timeout=self.timeout)
@@ -97,7 +99,8 @@ class LLM:
                         data = r.json()
                         meta = data.get("usageMetadata", {})
                         usage.add(stage, tier, model, meta.get("promptTokenCount", 0),
-                                  meta.get("candidatesTokenCount", 0) + meta.get("thoughtsTokenCount", 0))
+                                  meta.get("candidatesTokenCount", 0) + meta.get("thoughtsTokenCount", 0),
+                                  ms=round((time.monotonic() - started) * 1000), tried=tried)
                         return parse_json(_text(data))
                     if status == 400 and "thinking" in r.text.lower() and model not in self._no_thinking_cfg:
                         self._no_thinking_cfg.add(model)  # this model doesn't take the setting; retry without
