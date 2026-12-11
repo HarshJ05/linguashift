@@ -1,0 +1,27 @@
+1
+00:00:01,000 --> 00:00:03,200
+Hey! Hold the door!
+
+2
+00:00:03,400 --> 00:00:05,000
+Break a leg at the interview tomorrow.
+
+3
+00:00:05,300 --> 00:00:08,100
+Thanks, but I'm going to wing it. I always do.
+
+4
+00:00:08,300 --> 00:00:09,500
+That's what you said before the last one, and you bombed.
+
+5
+00:00:09,700 --> 00:00:12,900
+Okay, okay. It's not rocket science. I'll prepare tonight.
+
+6
+00:00:13,100 --> 00:00:16,000
+Text me when you get home. It's raining cats and dogs out there.
+
+7
+00:00:16,200 --> 00:00:18,800
+Yes, Mom. [laughs] See you on the flip side.
