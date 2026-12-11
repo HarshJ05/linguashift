@@ -2,7 +2,7 @@
 
 Localize drama scripts and subtitles from English or Hindi into **Hindi, Tamil, Bengali and Marathi**, with a check on every line.
 
-**Live:** https://linguashift.vercel.app
+**Live:** https://linguashift-three.vercel.app
 
 Word-for-word translation is where dubbed and subtitled shows go wrong. "Break a leg" turns into "टांग तोड़ दो", a joke about Thanksgiving means nothing to a viewer in Indore, and nobody can check 400 lines of Tamil they can't read. LinguaShift rewrites each line the way people actually speak, then checks its own work before a human has to.
 
@@ -47,7 +47,7 @@ pytest -q                   # tests
 
 Streamlit version: `pip install streamlit && streamlit run streamlit_app.py`
 
-Model comparison: `python eval/compare_models.py` (or `--api https://linguashift.vercel.app` to run it against the live copy). It writes `eval/results.md`.
+Model comparison: `python eval/compare_models.py` (or `--api https://linguashift-three.vercel.app` to run it against the live copy). It writes `eval/results.md`.
 
 ## Limits
 

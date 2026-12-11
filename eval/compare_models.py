@@ -1,7 +1,7 @@
 """Cheap model vs strong model vs LinguaShift's routing, on the bundled sample scenes.
 
     python eval/compare_models.py                       # uses GOOGLE_API_KEY locally
-    python eval/compare_models.py --api https://linguashift.vercel.app   # or a deployed copy
+    python eval/compare_models.py --api https://linguashift-three.vercel.app   # or a deployed copy
 
 For each scene and target language it runs three strategies and scores every line with the
 same judge (the cheap model, temperature 0), so the scores are comparable:
